@@ -44,15 +44,17 @@ public class PrayerHelper {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final SharedPreferences prefs;
 
-    private String zone = "SGR01";
-    private String location = "Petaling Jaya (Selangor) (SGR01)";
-    private String fajr = "05:48";
-    private String syuruk = "06:55";
-    private String dhuhr = "13:00";
-    private String asr = "16:19";
+    private View attachedRoot = null;
+
+    private String zone = "WLY01";
+    private String location = "Kuala Lumpur (WLY01)";
+    private String fajr = "05:49";
+    private String syuruk = "06:59";
+    private String dhuhr = "13:02";
+    private String asr = "16:24";
     private String maghrib = "18:59";
-    private String isha = "20:09";
-    private String hijri = "19 Jamadilawal 1448H";
+    private String isha = "20:12";
+    private String hijri = "10 Jamadilakhir 1448H";
 
     private MediaPlayer azanPlayer = null;
     private AudioFocusRequest focusRequest = null;
@@ -129,18 +131,49 @@ public class PrayerHelper {
         } catch (Exception ignored) {}
 
         if (!hasCoords) {
+            // Provider 1: ipwho.is (HTTPS, fast, accurate for Malaysia)
             try {
-                String ipJson = httpGet("http://ip-api.com/json/", 4000);
+                String ipJson = httpGet("https://ipwho.is/", 5000);
                 if (ipJson != null) {
                     JSONObject obj = new JSONObject(ipJson);
-                    if ("success".equalsIgnoreCase(obj.optString("status"))) {
-                        lat = obj.optDouble("lat", 0.0);
-                        lon = obj.optDouble("lon", 0.0);
+                    if (obj.optBoolean("success", false)) {
+                        lat = obj.optDouble("latitude", 0.0);
+                        lon = obj.optDouble("longitude", 0.0);
                         if (lat != 0.0 && lon != 0.0) hasCoords = true;
                     }
                 }
             } catch (Exception e) {
-                Log.d(TAG, "IP location detection skipped: " + e.getMessage());
+                Log.d(TAG, "ipwho.is skipped: " + e.getMessage());
+            }
+        }
+
+        if (!hasCoords) {
+            // Provider 2: ipapi.co (HTTPS fallback)
+            try {
+                String ipJson = httpGet("https://ipapi.co/json/", 5000);
+                if (ipJson != null) {
+                    JSONObject obj = new JSONObject(ipJson);
+                    lat = obj.optDouble("latitude", 0.0);
+                    lon = obj.optDouble("longitude", 0.0);
+                    if (lat != 0.0 && lon != 0.0) hasCoords = true;
+                }
+            } catch (Exception e) {
+                Log.d(TAG, "ipapi.co skipped: " + e.getMessage());
+            }
+        }
+
+        if (!hasCoords) {
+            // Provider 3: freeipapi.com (HTTPS fallback)
+            try {
+                String ipJson = httpGet("https://freeipapi.com/api/json", 5000);
+                if (ipJson != null) {
+                    JSONObject obj = new JSONObject(ipJson);
+                    lat = obj.optDouble("latitude", 0.0);
+                    lon = obj.optDouble("longitude", 0.0);
+                    if (lat != 0.0 && lon != 0.0) hasCoords = true;
+                }
+            } catch (Exception e) {
+                Log.d(TAG, "freeipapi skipped: " + e.getMessage());
             }
         }
 
@@ -160,6 +193,11 @@ public class PrayerHelper {
                         location = locName;
                         prefs.edit().putString("zone", zone).putString("location", location).apply();
                         Log.i(TAG, "Detected JAKIM zone: " + zone + " (" + location + ")");
+                        mainHandler.post(() -> {
+                            if (attachedRoot != null) {
+                                updateView(attachedRoot);
+                            }
+                        });
                     }
                 }
             } catch (Exception e) {
@@ -232,6 +270,9 @@ public class PrayerHelper {
                         isha = i;
                         hijri = hFormatted;
                         schedulePrayerAlarms();
+                        if (attachedRoot != null) {
+                            updateView(attachedRoot);
+                        }
                     });
                     Log.i(TAG, "JAKIM prayer times updated successfully for " + targetZone);
                 }
@@ -348,6 +389,7 @@ public class PrayerHelper {
 
     public void updateView(View root) {
         if (root == null) return;
+        this.attachedRoot = root;
         TextView txtLocation = root.findViewById(R.id.prayerLocation);
         TextView txtHijri = root.findViewById(R.id.prayerHijri);
 

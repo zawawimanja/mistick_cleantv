@@ -428,7 +428,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (festive) updateWifiLabel();
             sky.update();
             wallpaperPlayer.update();
-            if (prayerHelper != null) prayerHelper.updateView(root);
+            if (prayerHelper != null) {
+            prayerHelper.updateView(root);
+            prayerHelper.fetchPrayerTimesAsync();
+        }
         if (feedHelper != null) feedHelper.resume();
             handler.postDelayed(this, MINUTE_MS);
         }
@@ -1083,7 +1086,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (gameDay != null) gameDay.start();
         sky.update();
         wallpaperPlayer.start();
-        if (prayerHelper != null) prayerHelper.updateView(root);
+        if (prayerHelper != null) {
+            prayerHelper.updateView(root);
+            prayerHelper.fetchPrayerTimesAsync();
+        }
         if (feedHelper != null) feedHelper.resume();
         handler.postDelayed(minuteTick, MINUTE_MS);
         if (festive && lamp != null) {
