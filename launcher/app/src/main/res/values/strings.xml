@@ -155,4 +155,10 @@
     <string name="last_opened">Last opened %1$s</string>
     <!-- game_day: a game on now, in the race panel. -->
     <string name="game_live">Live now</string>
+    <!-- Waktu solat: the zone picker in Launcher settings. The card itself shows the
+         zone and when its times were last fetched. -->
+    <string name="prayer_zone_label">Zon solat</string>
+    <string name="prayer_zone_title">Pilih zon JAKIM</string>
+    <string name="prayer_zone_auto">Auto (ikut lokasi/IP)</string>
+    <string name="prayer_zone_saved">Zon solat dikemas kini</string>
 </resources>

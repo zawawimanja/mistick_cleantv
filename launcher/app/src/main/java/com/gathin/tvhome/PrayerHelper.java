@@ -56,6 +56,13 @@ public class PrayerHelper {
     private String isha = "20:12";
     private String hijri = "10 Jamadilakhir 1448H";
 
+    /** When the JAKIM fetch last succeeded, so the card can say how fresh it is. */
+    private long updatedAt = 0L;
+    /** A failed fetch keeps the cached times up, but says so on the card. */
+    private boolean lastFetchFailed = false;
+    /** A zone found by detection, applied only once its times arrive. */
+    private String pendingLabel = null;
+
     private MediaPlayer azanPlayer = null;
     private AudioFocusRequest focusRequest = null;
 
@@ -103,6 +110,7 @@ public class PrayerHelper {
         maghrib = prefs.getString("maghrib", maghrib);
         isha = prefs.getString("isha", isha);
         hijri = prefs.getString("hijri", hijri);
+        updatedAt = prefs.getLong("updated_at", 0L);
     }
 
     public void fetchPrayerTimesAsync() {
@@ -114,6 +122,10 @@ public class PrayerHelper {
 
     @SuppressLint("MissingPermission")
     private void detectLocationZone() {
+        // A zone the person picked by hand always wins: an IP lookup behind a VPN
+        // would otherwise move the card to another state on every launch.
+        if (prefs.getBoolean("zone_manual", false)) return;
+
         double lat = 0.0, lon = 0.0;
         boolean hasCoords = false;
 
@@ -189,15 +201,11 @@ public class PrayerHelper {
 
                     if (detectedZone != null && !detectedZone.isEmpty()) {
                         zone = detectedZone;
-                        String locName = formatLocationName(detectedZone, detectedName, detectedState);
-                        location = locName;
-                        prefs.edit().putString("zone", zone).putString("location", location).apply();
-                        Log.i(TAG, "Detected JAKIM zone: " + zone + " (" + location + ")");
-                        mainHandler.post(() -> {
-                            if (attachedRoot != null) {
-                                updateView(attachedRoot);
-                            }
-                        });
+                        // Not applied yet: the label only reaches the card once this
+                        // zone's times arrive, so the two never disagree.
+                        pendingLabel = formatLocationName(detectedZone, detectedName, detectedState);
+                        prefs.edit().putString("zone", zone).apply();
+                        Log.i(TAG, "Detected JAKIM zone: " + zone + " (" + pendingLabel + ")");
                     }
                 }
             } catch (Exception e) {
@@ -249,6 +257,10 @@ public class PrayerHelper {
                     String hRaw = today.optString("hijri");
                     String hFormatted = formatHijri(hRaw);
 
+                    String place = pendingLabel != null ? pendingLabel : PrayerZones.placeFor(targetZone);
+                    pendingLabel = null;
+                    long fetchedAt = System.currentTimeMillis();
+
                     prefs.edit()
                             .putString("fajr", f)
                             .putString("syuruk", s)
@@ -258,7 +270,8 @@ public class PrayerHelper {
                             .putString("isha", i)
                             .putString("hijri", hFormatted)
                             .putString("zone", targetZone)
-                            .putString("location", location)
+                            .putString("location", place)
+                            .putLong("updated_at", fetchedAt)
                             .apply();
 
                     mainHandler.post(() -> {
@@ -269,6 +282,9 @@ public class PrayerHelper {
                         maghrib = m;
                         isha = i;
                         hijri = hFormatted;
+                        location = place;
+                        updatedAt = fetchedAt;
+                        lastFetchFailed = false;
                         schedulePrayerAlarms();
                         if (attachedRoot != null) {
                             updateView(attachedRoot);
@@ -279,9 +295,59 @@ public class PrayerHelper {
             }
         } catch (Exception e) {
             Log.d(TAG, "Using cached prayer times: " + e.getMessage());
+            mainHandler.post(() -> {
+                lastFetchFailed = true;
+                if (attachedRoot != null) {
+                    updateView(attachedRoot);
+                }
+            });
         } finally {
             if (conn != null) conn.disconnect();
         }
+    }
+
+    public boolean isManualZone() {
+        return prefs.getBoolean("zone_manual", false);
+    }
+
+    public String getZone() {
+        return zone;
+    }
+
+    /** A zone picked by hand. Detection is skipped until "auto" is chosen again. */
+    public void setManualZone(String code) {
+        zone = code;
+        location = PrayerZones.placeFor(code);
+        pendingLabel = null;
+        prefs.edit()
+                .putBoolean("zone_manual", true)
+                .putString("zone", code)
+                .putString("location", location)
+                .apply();
+        if (attachedRoot != null) updateView(attachedRoot);
+        fetchPrayerTimesAsync();
+    }
+
+    /** Back to IP/location detection. */
+    public void setAutoZone() {
+        prefs.edit().putBoolean("zone_manual", false).apply();
+        pendingLabel = null;
+        fetchPrayerTimesAsync();
+    }
+
+    /** " · 15:32", then "(2 hari lalu)" or "offline" when the card is not current. */
+    private String statusSuffix() {
+        StringBuilder out = new StringBuilder();
+        if (updatedAt > 0) {
+            out.append(" · ").append(
+                    new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(updatedAt)));
+            long days = (System.currentTimeMillis() - updatedAt) / 86_400_000L;
+            if (days >= 1) out.append(" (").append(days).append(" hari lalu)");
+        } else {
+            out.append(" · belum dikemas kini");
+        }
+        if (lastFetchFailed) out.append(" · offline");
+        return out.toString();
     }
 
     public void schedulePrayerAlarms() {
@@ -393,7 +459,7 @@ public class PrayerHelper {
         TextView txtLocation = root.findViewById(R.id.prayerLocation);
         TextView txtHijri = root.findViewById(R.id.prayerHijri);
 
-        if (txtLocation != null) txtLocation.setText(location);
+        if (txtLocation != null) txtLocation.setText(location + statusSuffix());
         if (txtHijri != null) txtHijri.setText(hijri);
 
         TextView timeSubuh = root.findViewById(R.id.timeSubuh);

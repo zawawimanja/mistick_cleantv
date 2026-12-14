@@ -55,6 +55,8 @@ public final class LauncherSettingsActivity extends Activity {
             setResult(RESULT_OK, new Intent().putExtra(EXTRA_REORDER, true));
             finish();
         });
+        View prayerZoneChoice = findViewById(R.id.prayerZoneChoice);
+        prayerZoneChoice.setOnClickListener(v -> showPrayerZonePicker());
         columns = config.columns;
         rowsBelowDock = config.rowsBelowDock;
         dockOpacity = config.dockOpacity;
@@ -263,6 +265,36 @@ public final class LauncherSettingsActivity extends Activity {
      * A choice was saved. Home rebuilds when it next resumes because the change count moved, whether these
      * settings are left with Back or with the remote's Home button (which cancels the activity result).
      */
+    /**
+     * The zone picker. The card's times come from JAKIM per zone, so a hand-picked zone
+     * is the only way to be right behind a VPN or a CGNAT address that geolocates elsewhere.
+     */
+    private void showPrayerZonePicker() {
+        final String[] names = PrayerZones.displayNames();
+        final String[] items = new String[names.length + 1];
+        items[0] = getString(R.string.prayer_zone_auto);
+        System.arraycopy(names, 0, items, 1, names.length);
+
+        PrayerHelper helper = PrayerHelper.getInstance(this);
+        int checked = helper.isManualZone() ? PrayerZones.indexOf(helper.getZone()) + 1 : 0;
+        if (checked < 0) checked = 0;
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.prayer_zone_title)
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    if (which == 0) {
+                        helper.setAutoZone();
+                    } else {
+                        helper.setManualZone(PrayerZones.CODES[which - 1]);
+                    }
+                    dialog.dismiss();
+                    Toast.makeText(this, R.string.prayer_zone_saved, Toast.LENGTH_SHORT).show();
+                    changed();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void changed() {
         setResult(RESULT_OK);
         choices.edit().putLong(Config.SETTINGS_REVISION_KEY,

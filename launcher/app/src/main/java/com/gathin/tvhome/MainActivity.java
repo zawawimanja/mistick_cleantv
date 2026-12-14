@@ -429,10 +429,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             sky.update();
             wallpaperPlayer.update();
             if (prayerHelper != null) {
-            prayerHelper.updateView(root);
-            prayerHelper.fetchPrayerTimesAsync();
-        }
-        if (feedHelper != null) feedHelper.resume();
+                prayerHelper.updateView(root);
+                prayerHelper.fetchPrayerTimesAsync();
+            }
+            if (feedHelper != null) feedHelper.resume();
             handler.postDelayed(this, MINUTE_MS);
         }
     };
