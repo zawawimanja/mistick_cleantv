@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f1a">
+<title>TV Malaysia</title>
+<style>
+  :root {
+    --bg: #0a0e18;
+    --bg-2: #0e1524;
+    --surface: #141d2e;
+    --surface-hi: #1b2740;
+    --line: #21304a;
+    --text: #eef3fb;
+    --muted: #8b9ab3;
+    --accent: #ff7a1a;
+    --accent-2: #2f86ff;
+    --live: #ff3b30;
+      --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(47,134,255,.16), transparent 60%),
+      radial-gradient(900px 480px at 5% 0%, rgba(255,122,26,.12), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ---------- top bar ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 14px 40px;
+    background: rgba(10, 14, 24, .82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, var(--accent), #ff9f43);
+    display: grid; place-items: center;
+    box-shadow: 0 6px 18px rgba(255,122,26,.28);
+  }
+  .mark svg { width: 17px; height: 17px; fill: #0a0e18; }
+  .brand h1 {
+    font-size: 19px; margin: 0; letter-spacing: 1.6px; font-weight: 800;
+  }
+  .brand span { display: block; font-size: 10px; letter-spacing: 2.2px; color: var(--muted); font-weight: 600; }
+
+  nav { display: flex; gap: 4px; margin-left: 8px; }
+  nav a {
+    color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700;
+    letter-spacing: 1.3px; padding: 8px 14px; border-radius: 9px;
+  }
+  nav a.on { color: var(--text); background: var(--surface); }
+
+  .grow { flex: 1; }
+
+  .search {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 16px;
+    min-width: 230px;
+  }
+  .search svg { width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 2; }
+  .search input {
+    background: none; border: 0; outline: 0;
+    color: var(--text); font: inherit; font-size: 13px; width: 100%;
+  }
+  .search input::placeholder { color: #63718a; }
+  .search:focus-within { border-color: var(--accent-2); }
+
+  .clock {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px; color: var(--muted); font-weight: 600;
+    border-left: 1px solid var(--line); padding-left: 20px;
+  }
+
+  /* ---------- sections ---------- */
+  main { flex: 1; padding-bottom: 40px; }
+  .section { padding: 30px 40px 0; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-head h2 {
+    font-size: 15px; margin: 0; letter-spacing: 1.4px; font-weight: 800;
+  }
+  .section-head .count {
+    font-size: 11px; color: var(--muted); font-weight: 700;
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .section-head .hint { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 14px;
+  }
+
+  /* ---------- card ---------- */
+  .card {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgba(255,122,26,.75);
+    box-shadow: 0 14px 30px rgba(0,0,0,.45);
+    outline: none;
+  }
+  .art {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(115% 120% at 15% 0%, var(--c) 0%, rgba(10,14,24,.35) 62%, rgba(10,14,24,.9) 100%),
+      #0d1420;
+    overflow: hidden;
+  }
+  .art::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,14,24,.85), transparent 52%);
+  }
+  .tag {
+    position: relative;
+    z-index: 1;
+    font-weight: 900;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 0 3px 14px rgba(0,0,0,.6);
+    padding: 0 10px;
+    text-align: center;
+  }
+  .badge {
+    position: absolute; z-index: 2; top: 10px; left: 10px;
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 9px; font-weight: 800; letter-spacing: 1.2px;
+  }
+  .badge i {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 3px rgba(255,59,48,.22);
+  }
+  .badge.embed i { background: var(--accent-2); box-shadow: 0 0 0 3px rgba(47,134,255,.22); }
+  .playbtn {
+    position: absolute; z-index: 2;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,122,26,.94);
+    display: grid; place-items: center;
+    opacity: 0; transform: scale(.82);
+    transition: opacity .16s, transform .16s;
+    box-shadow: 0 8px 22px rgba(255,122,26,.4);
+  }
+  .playbtn svg { width: 15px; height: 15px; fill: #0a0e18; margin-left: 2px; }
+  .card:hover .playbtn, .card:focus-visible .playbtn { opacity: 1; transform: scale(1); }
+
+  .meta { padding: 11px 14px 13px; }
+  .name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ---------- empty ---------- */
+  .empty {
+    display: none;
+    padding: 70px 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .empty.on { display: block; }
+
+  /* ---------- footer ---------- */
+  footer {
+    padding: 28px 40px 34px;
+    color: #6a7897;
+    font-size: 11.5px;
+    line-height: 1.75;
+    border-top: 1px solid var(--line);
+  }
+  footer b { color: var(--muted); font-weight: 700; }
+
+  /* ---------- player overlay ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: #04070d;
+    display: none;
+    flex-direction: column;
+  }
+  .overlay.on { display: flex; }
+  .obar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 26px;
+    background: rgba(10,14,24,.92);
+    border-bottom: 1px solid var(--line);
+  }
+  .obar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 4px rgba(255,59,48,.18);
+    flex: none;
+  }
+  .otitle { font-weight: 800; font-size: 15px; letter-spacing: .3px; }
+  .osrc { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .obtn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .14s, background .14s;
+  }
+  .obtn:hover { border-color: var(--accent); background: var(--surface-hi); }
+  .obtn.primary { background: var(--accent); border-color: var(--accent); color: #0a0e18; }
+  .obtn.primary:hover { background: #ff9040; }
+
+  video {
+    flex: 1; width: 100%; min-height: 0;
+    background: #000;
+  }
+  video.off { display: none; }
+  .frame {
+    flex: 1; width: 100%; min-height: 0;
+    border: 0; background: #000;
+    display: none;
+  }
+  .frame.on { display: block; }
+
+  .ostatus {
+    position: absolute;
+    left: 50%; top: 56%;
+    transform: translate(-50%, -50%);
+    background: rgba(16,23,38,.95);
+    border: 1px solid var(--line);
+    padding: 18px 26px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    text-align: center;
+    max-width: 520px;
+    display: none;
+    pointer-events: none;
+  }
+  .ostatus.on { display: block; }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--surface-hi);
+    border: 1px solid var(--line);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    max-width: 620px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 70;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    header { padding: 12px 18px; gap: 12px; flex-wrap: wrap; }
+    nav, .clock { display: none; }
+    .search { min-width: 160px; }
+    .section { padding: 22px 18px 0; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    footer { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+    <div>
+      <h1>TV MALAYSIA</h1>
+      <span>SIARAN PERCUMA</span>
+    </div>
+  </div>
+
+  <nav>
+    <a class="on" href="#semua">LIVE TV</a>
+    <a href="#mytv">MYTV</a>
+    <a href="#antarabangsa">ANTARABANGSA</a>
+  </nav>
+
+  <div class="grow"></div>
+
+  <label class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="search" placeholder="Cari saluran…" autocomplete="off">
+  </label>
+
+  <div class="clock" id="clock">--:--</div>
+</header>
+
+<main id="semua">
+  <div class="empty" id="empty">Tiada saluran sepadan dengan carian itu.</div>
+</main>
+
+<footer>
+  <b>RTM</b> dimainkan terus daripada manifest HLS rasmi RTMKlik ·
+  <b>TV3 / TV9 / 8TV / DidikTV</b> melalui Tonton (akaun percuma) ·
+  <b>MYTV</b> melalui MYTV Mana-Mana (percuma, tanpa akaun).<br>
+  Semua kandungan hak milik penyiar masing-masing. App ini hanya pemain — ia tidak menyimpan atau mengehos apa-apa video.
+</footer>
+
+<div class="overlay" id="overlay">
+  <div class="obar">
+    <span class="dot"></span>
+    <span class="otitle" id="otitle">—</span>
+    <span class="osrc" id="osrc"></span>
+    <div class="grow"></div>
+    <button class="obtn" id="obtn-retry">Muat semula</button>
+    <button class="obtn" id="obtn-source">Buka tab baru</button>
+    <button class="obtn primary" id="obtn-close">Tutup</button>
+  </div>
+  <video id="video" controls autoplay playsinline></video>
+  <iframe id="frame" class="frame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="ostatus" id="ostatus"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="hls.min.js"></script>
+<script>
+const RTM = (slug, id) => ({
+  kind: 'hls',
+  url: '/rtm/smil:' + slug + '/playlist.m3u8?id=' + id,
+  referer: 'https://rtmklik.rtm.gov.my/'
+});
+const MYTV = (slug) => ({ kind: 'web', url: 'https://mana2.my/channel/' + slug });
+
+const TONTON_NOTE = 'Tonton ambil 10–20 saat. Kalau skrin kekal hitam, tekan "Buka tab baru" di atas.';
+
+const SECTIONS = [
+  {
+    id: 'rtm',
+    title: 'MAIN TERUS — RTM',
+    hint: 'Tanpa login',
+    channels: [
+      { name: 'TV1',        tag: 'TV1',    source: 'RTM Klik', color: '#d32f2f', ...RTM('tv1', 1) },
+      { name: 'TV2',        tag: 'TV2',    source: 'RTM Klik', color: '#1e88e5', ...RTM('tv2', 2) },
+      { name: 'TV Okey',    tag: 'OKEY',   source: 'RTM Klik', color: '#00897b', ...RTM('okey', 3) },
+      { name: 'Berita RTM', tag: 'BERITA', source: 'RTM Klik', color: '#2e7d32', ...RTM('berita', 5) },
+      { name: 'Sukan RTM',  tag: 'SUKAN',  source: 'RTM Klik', color: '#1565c0', ...RTM('sukan', 4) },
+      { name: 'TV6',        tag: 'TV6',    source: 'RTM Klik', color: '#5e35b1', ...RTM('tv6', 6) }
+    ]
+  },
+  {
+    id: 'tonton',
+    title: 'MEDIA PRIMA — TONTON',
+    hint: 'Login percuma sekali',
+    channels: [
+      { name: 'TV3',     tag: 'TV3',   source: 'Tonton', color: '#c62828', kind: 'web', url: 'https://watch.tonton.com.my/live/tv3', note: TONTON_NOTE },
+      { name: 'TV9',     tag: 'TV9',   source: 'Tonton', color: '#6a1b9a', kind: 'web', url: 'https://watch.tonton.com.my/live/tv9', note: TONTON_NOTE },
+      { name: '8TV',     tag: '8TV',   source: 'Tonton', color: '#ef6c00', kind: 'web', url: 'https://watch.tonton.com.my/live/8tv', note: TONTON_NOTE },
+      { name: 'DidikTV', tag: 'DIDIK', source: 'Tonton', color: '#00838f', kind: 'web', url: 'https://watch.tonton.com.my/live/didiktv', note: TONTON_NOTE }
+    ]
+  },
+  {
+    id: 'mytv',
+    title: 'MYTV MANA-MANA',
+    hint: 'Percuma, tanpa akaun',
+    channels: [
+      { name: 'TV AlHijrah', tag: 'HIJRAH',   source: 'MYTV 114', color: '#00695c', ...MYTV('tv-alhijrah') },
+      { name: 'TVS',         tag: 'TVS',      source: 'MYTV 122', color: '#3949ab', ...MYTV('tvs') },
+      { name: 'Bernama TV',  tag: 'BERNAMA',  source: 'MYTV 121', color: '#283593', ...MYTV('bernama') },
+      { name: 'Astro Awani', tag: 'AWANI',    source: 'Astro',    color: '#b71c1c', kind: 'web', url: 'https://www.astroawani.com/video-terkini' },
+      { name: 'MySports',    tag: 'SPORT',    source: 'MYTV 228', color: '#2e7d32', ...MYTV('mysport') },
+      { name: 'Siara TV',    tag: 'SIARA',    source: 'MYTV 200', color: '#ad1457', ...MYTV('siara-tv') },
+      { name: 'Selangor TV', tag: 'SELANGOR', source: 'MYTV 225', color: '#f9a825', ...MYTV('selangor-tv') },
+      { name: 'TV Ikim',     tag: 'IKIM',     source: 'MYTV 226', color: '#00838f', ...MYTV('tv-ikim') },
+      { name: 'Borneo TV',   tag: 'BORNEO',   source: 'MYTV 227', color: '#4e342e', ...MYTV('borneo-tv') },
+      { name: 'USIM TV',     tag: 'USIM',     source: 'MYTV 224', color: '#558b2f', ...MYTV('usim-tv') }
+    ]
+  },
+  {
+    id: 'antarabangsa',
+    title: 'BERITA ANTARABANGSA',
+    hint: 'Melalui MYTV',
+    channels: [
+      { name: 'CNA',         tag: 'CNA',      source: 'MYTV 215', color: '#c62828', ...MYTV('cna') },
+      { name: 'Al Jazeera',  tag: 'ALJAZ',    source: 'MYTV 216', color: '#b8860b', ...MYTV('al-jazeera-english-hd') },
+      { name: 'NHK World',   tag: 'NHK',      source: 'MYTV 220', color: '#1565c0', ...MYTV('nhk-world') },
+      { name: 'DW',          tag: 'DW',       source: 'MYTV 221', color: '#0277bd', ...MYTV('dw') },
+      { name: 'Euronews',    tag: 'EURONEWS', source: 'MYTV 217', color: '#283593', ...MYTV('euronews') },
+      { name: 'Arirang',     tag: 'ARIRANG',  source: 'MYTV 218', color: '#6a1b9a', ...MYTV('arirang') }
+    ]
+  }
+];
+
+const overlay = document.getElementById('overlay');
+const video = document.getElementById('video');
+const frame = document.getElementById('frame');
+const otitle = document.getElementById('otitle');
+const osrc = document.getElementById('osrc');
+const ostatus = document.getElementById('ostatus');
+const toast = document.getElementById('toast');
+const main = document.getElementById('semua');
+const emptyBox = document.getElementById('empty');
+
+let hls = null;
+let current = null;
+let stallTimer = null;
+let loadFailures = 0;
+
+const OFF_AIR = 'Saluran ini nampaknya tidak bersiaran sekarang. Sukan RTM dan TV6 hanya bersiaran pada waktu tertentu — cuba TV1, TV2, TV Okey atau Berita RTM.';
+
+/* ---------- build the shelves ---------- */
+const cards = [];
+
+function makeCard(ch) {
+  const b = document.createElement('button');
+  b.className = 'card';
+  b.type = 'button';
+  b.dataset.search = (ch.name + ' ' + ch.source + ' ' + ch.tag).toLowerCase();
+  b.innerHTML =
+    '<div class="art" style="--c:' + ch.color + '">' +
+      '<span class="badge' + (ch.kind === 'web' ? ' embed' : '') + '"><i></i>' +
+        (ch.kind === 'web' ? 'RASMI' : 'LIVE') + '</span>' +
+      '<span class="tag">' + ch.tag + '</span>' +
+      '<span class="playbtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' +
+    '</div>' +
+    '<div class="meta">' +
+      '<div class="name">' + ch.name + '</div>' +
+      '<div class="src">' + ch.source + '</div>' +
+    '</div>';
+  b.addEventListener('click', () => openChannel(ch));
+  return b;
+}
+
+for (const section of SECTIONS) {
+  const wrap = document.createElement('div');
+  wrap.className = 'section';
+  wrap.id = section.id;
+
+  const head = document.createElement('div');
+  head.className = 'section-head';
+  head.innerHTML =
+    '<h2>' + section.title + '</h2>' +
+    '<span class="count">' + section.channels.length + '</span>' +
+    '<span class="hint">' + section.hint + '</span>';
+
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+
+  for (const ch of section.channels) {
+    const card = makeCard(ch);
+    cards.push(card);
+    grid.appendChild(card);
+  }
+
+  wrap.appendChild(head);
+  wrap.appendChild(grid);
+  main.insertBefore(wrap, emptyBox);
+}
+
+/* ---------- search ---------- */
+const q = document.getElementById('q');
+q.addEventListener('input', () => {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const card of cards) {
+    const hit = !term || card.dataset.search.includes(term);
+    card.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  }
+  for (const section of document.querySelectorAll('.section')) {
+    const any = [...section.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+    section.style.display = any ? '' : 'none';
+  }
+  emptyBox.classList.toggle('on', shown === 0);
+});
+
+/* ---------- clock ---------- */
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' });
+}
+tick();
+setInterval(tick, 15000);
+
+/* ---------- playback ---------- */
+video.addEventListener('playing', () => {
+  if (!video.videoWidth) return;
+  clearTimeout(stallTimer);
+  status('');
+});
+
+function status(msg) {
+  ostatus.textContent = msg;
+  ostatus.classList.toggle('on', !!msg);
+}
+
+function say(msg) {
+  toast.textContent = msg;
+  toast.classList.add('on');
+  clearTimeout(say.t);
+  say.t = setTimeout(() => toast.classList.remove('on'), 4200);
+}
+
+function openChannel(ch) {
+  current = ch;
+  otitle.textContent = ch.name;
+  osrc.textContent = ch.source;
+  overlay.classList.add('on');
+  if (ch.kind === 'web') playEmbed(ch);
+  else play(ch);
+}
+
+function playEmbed(ch) {
+  destroyPlayer();
+  clearTimeout(stallTimer);
+  video.classList.add('off');
+  frame.classList.add('on');
+  status('Memuatkan ' + ch.source + '…');
+  frame.src = ch.url;
+  stallTimer = setTimeout(() => status(''), 12000);
+  if (ch.note) say(ch.note);
+}
+
+function play(ch) {
+  destroyPlayer();
+  loadFailures = 0;
+  status('Memuatkan siaran…');
+  clearTimeout(stallTimer);
+  stallTimer = setTimeout(() => {
+    if (!video.videoWidth) status(OFF_AIR);
+  }, 12000);
+
+  if (window.Hls && Hls.isSupported()) {
+    hls = new Hls({
+      lowLatencyMode: true,
+      enableWorker: true,
+      manifestLoadingTimeOut: 15000,
+      manifestLoadingMaxRetry: 4,
+      fragLoadingTimeOut: 25000
+    });
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      video.play().catch(() => {});
+    });
+    hls.on(Hls.Events.ERROR, (_e, data) => {
+      if (!data.fatal) return;
+      // 404 on a variant means the broadcaster is not sending segments: retrying won't help.
+      if (data.response && data.response.code === 404) {
+        destroyPlayer();
+        status(OFF_AIR);
+        return;
+      }
+      loadFailures++;
+      if (loadFailures >= 2) {
+        destroyPlayer();
+        status(OFF_AIR);
+        return;
+      }
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        status('Menyambung semula…');
+        setTimeout(() => { if (hls) hls.startLoad(); }, 1500);
+      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+        status('Memulihkan pemain…');
+        hls.recoverMediaError();
+      } else {
+        destroyPlayer();
+        status('Siaran tak dapat dimuatkan. Tekan "Muat semula".');
+      }
+    });
+    hls.loadSource(ch.url);
+    hls.attachMedia(video);
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = ch.url;
+    video.play().catch(() => {});
+    status('');
+  } else {
+    status('Pelayar ini tak menyokong HLS. Cuba Chrome atau Edge terbaru.');
+  }
+}
+
+function destroyPlayer() {
+  clearTimeout(stallTimer);
+  if (hls) { hls.destroy(); hls = null; }
+  video.removeAttribute('src');
+  video.load();
+  video.classList.remove('off');
+  frame.classList.remove('on');
+  frame.src = 'about:blank';
+}
+
+function closePlayer() {
+  destroyPlayer();
+  overlay.classList.remove('on');
+  status('');
+  current = null;
+}
+
+document.getElementById('obtn-close').addEventListener('click', closePlayer);
+document.getElementById('obtn-retry').addEventListener('click', () => {
+  if (!current) return;
+  if (current.kind === 'web') playEmbed(current);
+  else play(current);
+});
+document.getElementById('obtn-source').addEventListener('click', () => {
+  if (current) window.open(current.url, '_blank', 'noopener');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && overlay.classList.contains('on')) closePlayer();
+  if (e.key === '/' && !overlay.classList.contains('on')) {
+    e.preventDefault();
+    q.focus();
+  }
+});
+</script>
+</body>
+</html>

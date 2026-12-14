@@ -33,3 +33,11 @@ backup_tv.py
 debloat_tanix.txt
 *.ttf
 
+
+# tv-malaysia/ is a separate app that lives in this repo. It needs its own page and
+# icons, which the rules above drop (*.html, *.png) for everything else.
+!tv-malaysia/laptop/index.html
+!tv-malaysia/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+!tv-malaysia/app/src/main/res/drawable-nodpi/banner.png
+!tv-malaysia/build.gradle.kts
+!tv-malaysia/app/build.gradle.kts

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV MALAYSIA</string>
+    <string name="tagline">SIARAN PERCUMA</string>
+    <string name="footer">RTM main terus · TV3/TV9/8TV/DidikTV melalui Tonton (akaun percuma) · Saluran MYTV melalui MYTV Mana-Mana (percuma, tanpa akaun). Semua kandungan hak milik penyiar masing-masing.</string>
+    <string name="back_hint">BACK: kembali</string>
+    <string name="player_loading">Memuatkan siaran…</string>
+    <string name="player_error">Siaran tak dapat dimuatkan. Tekan OK untuk cuba lagi, BACK untuk keluar.</string>
+    <string name="web_error">Halaman rasmi tak dapat dibuka. Semak sambungan internet TV, kemudian cuba lagi.</string>
+    <string name="retry">Cuba lagi</string>
+    <string name="open_browser">Buka pelayar</string>
+    <string name="no_browser">Tiada pelayar yang dipasang pada TV ini.</string>
+</resources>
